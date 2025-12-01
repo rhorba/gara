@@ -15,8 +15,12 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.data.jpa.mapping.JpaMetamodelMappingContext;
 
 import java.util.List;
+import java.util.Map;
+import java.time.DayOfWeek;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -31,6 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @version 1.0.0
  */
 @WebMvcTest(GarageController.class)
+@AutoConfigureMockMvc(addFilters = false)
 @DisplayName("Tests d'intégration - GarageController")
 class GarageControllerIntegrationTest {
 
@@ -43,6 +48,10 @@ class GarageControllerIntegrationTest {
     @MockBean
     private GarageService garageService;
 
+    // Mock JPA metamodel to avoid context failure when JPA auditing/config is present
+    @MockBean
+    private JpaMetamodelMappingContext jpaMetamodelMappingContext;
+
     private GarageRequest garageRequest;
     private GarageResponse garageResponse;
 
@@ -53,6 +62,10 @@ class GarageControllerIntegrationTest {
             .address("123 Rue de la République, 75001 Paris")
             .telephone("+33123456789")
             .email("paris@renault.com")
+            .openingHours(Map.of(
+                DayOfWeek.MONDAY, "09:00-17:00",
+                DayOfWeek.TUESDAY, "09:00-17:00"
+            ))
             .build();
 
         garageResponse = GarageResponse.builder()
